@@ -1,0 +1,21 @@
+/* New BunkMeter Stylesheet Entry */
+@import url('./tokens.css');
+@import url('./hero.css');
+@import url('./phase2.css');
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html,
+body {
+    min-height: 100vh;
+    background-color: var(--bg-salmon);
+    color: var(--ink-black);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+}

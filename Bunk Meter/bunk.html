@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BunkMeter — Academic Attendance Forecaster</title>
+    <link rel="stylesheet" href="my%20styles/main.css">
+</head>
+<body class="is-locked">
+    <main id="phase-1" class="hero-shell">
+        <header class="hero-header">
+            <h1 id="hero-logo" class="hero-logo" aria-label="Bunk Meter">
+                <span class="logo-word logo-word--bunk">BUNK</span>
+                <span class="logo-word logo-word--meter">METER</span>
+            </h1>
+        </header>
+
+        <section class="split-stage" aria-label="Introduction">
+            <div class="stage-left" aria-hidden="true"></div>
+
+            <div class="stage-right">
+                <div class="hero-copy" id="hero-copy">
+                    <p class="hero-kicker" id="hero-kicker">BE ABSENT. NOT UNPREPARED.</p>
+                    <h2 class="hero-headline" id="hero-headline">SKIP SMART. OWN YOUR FREEDOM.</h2>
+                    <p class="hero-desc">
+                        Know where you stand. Know how far you can go. BunkMeter calculates your attendance, reveals exactly how many classes you can safely skip, and forecasts your attendance before you make your next move.
+                    </p>
+                </div>
+
+                <button type="button" id="hero-cta-btn" class="hero-cta-btn">
+                    Let's Go
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <section id="phase-2" class="phase-two hidden" aria-label="Attendance Calculator">
+        <div class="phase-two-canvas">
+            <div class="phase-two-content">
+                <div class="phase-two-grid">
+                <!-- Column 1 (Left): Attendance Details -->
+                <div class="phase-two-left">
+                    <div class="p2-input-card">
+                        <h2 class="p2-card-title">Attendance Details</h2>
+
+                        <form id="p2-form" class="p2-form" novalidate>
+                            <div class="p2-field">
+                                <label for="p2-present">Classes Attended</label>
+                                <div class="p2-stepper">
+                                    <button type="button" class="p2-step-btn" data-input="p2-present" data-action="dec" aria-label="Decrease classes attended">-</button>
+                                    <input type="number" id="p2-present" min="0" inputmode="numeric" placeholder="e.g. 15" required>
+                                    <button type="button" class="p2-step-btn" data-input="p2-present" data-action="inc" aria-label="Increase classes attended">+</button>
+                                </div>
+                            </div>
+
+                            <div class="p2-field">
+                                <label for="p2-total">Total Classes Held</label>
+                                <div class="p2-stepper">
+                                    <button type="button" class="p2-step-btn" data-input="p2-total" data-action="dec" aria-label="Decrease total classes held">-</button>
+                                    <input type="number" id="p2-total" min="0" inputmode="numeric" placeholder="e.g. 20" required>
+                                    <button type="button" class="p2-step-btn" data-input="p2-total" data-action="inc" aria-label="Increase total classes held">+</button>
+                                </div>
+                            </div>
+
+                            <div class="p2-field">
+                                <label for="p2-required">Required Attendance (%)</label>
+                                <input type="number" id="p2-required" class="p2-threshold-input" min="0" max="100" inputmode="decimal" placeholder="75 (Default)">
+                                <div class="p2-chips">
+                                    <button type="button" class="p2-chip" data-value="75">75%</button>
+                                    <button type="button" class="p2-chip" data-value="80">80%</button>
+                                    <button type="button" class="p2-chip" data-value="85">85%</button>
+                                    <button type="button" class="p2-chip" data-value="90">90%</button>
+                                </div>
+                            </div>
+
+                            <button type="submit" id="p2-calculate-btn" class="p2-submit-btn">
+                                Calculate Attendance
+                            </button>
+                        </form>
+
+                        <div id="p2-error" class="p2-error hidden" role="alert"></div>
+                    </div>
+                </div>
+
+                <!-- Column 2 (Middle): Your Attendance Output -->
+                <div class="phase-two-mid">
+                    <div id="p2-output-empty" class="p2-output-empty">
+                        <span class="p2-empty-mark">—%</span>
+                        <p>Enter your numbers on the left and press <strong>Calculate Attendance</strong>.</p>
+                    </div>
+
+                    <div id="p2-output-active" class="p2-output-active hidden">
+                        <div class="p2-output-head">
+                            <span class="p2-col-label">Your Attendance</span>
+                            <span id="p2-status-pill" class="p2-status-pill is-safe">Safe</span>
+                        </div>
+
+                        <div id="p2-pct" class="p2-hero-pct">0%</div>
+
+                        <div class="p2-bar-track" aria-hidden="true">
+                            <div id="p2-bar-fill" class="p2-bar-fill"></div>
+                            <div id="p2-bar-target" class="p2-bar-target"></div>
+                        </div>
+
+                        <div class="p2-ledger-row">
+                            <div class="p2-ledger-cell">
+                                <span class="p2-ledger-label">Attended</span>
+                                <span id="p2-ratio" class="p2-ledger-val">0 / 0</span>
+                            </div>
+                            <div class="p2-ledger-cell">
+                                <span class="p2-ledger-label">Required</span>
+                                <span id="p2-target-val" class="p2-ledger-val">75%</span>
+                            </div>
+                            <div class="p2-ledger-cell">
+                                <span id="p2-action-label" class="p2-ledger-label">Classes You Can Miss</span>
+                                <span id="p2-action-val" class="p2-ledger-val">0</span>
+                            </div>
+                        </div>
+
+                        <p id="p2-verdict" class="p2-verdict"></p>
+                    </div>
+                </div>
+
+                <!-- Column 3 (Right): Attendance Forecast & Planned Absences -->
+                <div id="p2-tools-col" class="phase-two-right is-disabled">
+                    <div class="p2-tool-block">
+                        <div class="p2-tool-head">
+                            <h3 class="p2-tool-title">Attendance Forecast</h3>
+                            <span id="p2-slider-display" class="p2-slider-badge">No Changes</span>
+                        </div>
+
+                        <p class="p2-tool-hint">
+                            Move left to see how missed classes affect your attendance. Move right to see how additional attended classes improve it.
+                        </p>
+
+                        <div class="p2-slider-wrap">
+                            <span class="p2-slider-bound">-15</span>
+                            <input type="range" id="p2-slider" class="p2-slider" min="-15" max="15" value="0" step="1" aria-label="Attendance forecast slider">
+                            <span class="p2-slider-bound">+15</span>
+                        </div>
+
+                        <p id="p2-sim-advice" class="p2-tool-readout">
+                            No changes to your attendance.
+                        </p>
+                    </div>
+
+                    <div class="p2-tool-block">
+                        <div class="p2-tool-head">
+                            <h3 class="p2-tool-title">Planned Absences</h3>
+                        </div>
+
+                        <div class="p2-field">
+                            <label for="p2-trip-bunks">Classes You Plan to Miss</label>
+                            <div class="p2-stepper">
+                                <button type="button" class="p2-step-btn p2-trip-step" data-action="dec" aria-label="Decrease classes you plan to miss">-</button>
+                                <input type="number" id="p2-trip-bunks" min="0" value="0" inputmode="numeric" placeholder="0">
+                                <button type="button" class="p2-step-btn p2-trip-step" data-action="inc" aria-label="Increase classes you plan to miss">+</button>
+                            </div>
+                        </div>
+
+                        <p id="p2-trip-advice" class="p2-tool-readout">
+                            Enter how many classes in a row you plan to miss.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            </div>
+
+            <!-- Mobile Up/Down Directional Switcher (appears after output is calculated) -->
+            <div id="p2-dir-nav" class="p2-dir-nav hidden" aria-label="Switch between Attendance and Forecast">
+                <button type="button" id="p2-dir-up" class="p2-dir-btn is-at-edge" aria-label="Show Inputs and Output" aria-disabled="true">&#9650;</button>
+                <button type="button" id="p2-dir-down" class="p2-dir-btn" aria-label="Show Attendance Forecast">&#9660;</button>
+            </div>
+
+            <button type="button" id="phase-2-logo" class="phase-two-logo" aria-label="Return to Bunk Meter Intro">
+                <span class="logo-word logo-word--bunk">BUNK</span>
+                <span class="logo-word logo-word--meter">METER</span>
+            </button>
+        </div>
+    </section>
+
+    <script defer src="my-js/modules/fitText.js"></script>
+    <script defer src="my-js/modules/transition.js"></script>
+    <script defer src="my-js/modules/inputs.js"></script>
+    <script defer src="my-js/modules/analytics.js"></script>
+    <script defer src="my-js/main.js"></script>
+</body>
+</html>

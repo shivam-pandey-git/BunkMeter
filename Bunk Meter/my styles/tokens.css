@@ -1,0 +1,15 @@
+@import url('https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Archivo:wght@600;700;800&display=swap');
+
+:root {
+    --bg-salmon: #f1a79e;
+    --bg-blush: #f5c1bb;
+    --ink-black: #000000;
+    --ink-soft: #141110;
+
+    --font-display: 'Alfa Slab One', 'Rockwell Extra Bold', Georgia, serif;
+    --font-body: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+
+    --gutter-x: clamp(16px, 3.8vw, 60px);
+    --transition-fast: 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    --transition-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}

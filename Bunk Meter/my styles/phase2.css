@@ -1,0 +1,854 @@
+/* Part 2: Architectural 3-Column Grid (1 Ultra-Thin Top Line + 2 Thin Vertical Lines) + Bottom Black Band */
+
+.phase-two {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    overscroll-behavior: none;
+    background-color: var(--bg-blush);
+    color: var(--ink-black);
+    z-index: 10;
+}
+
+.phase-two.hidden {
+    display: none;
+}
+
+.phase-two.is-entering,
+.phase-two.is-leaving {
+    overflow: hidden;
+    box-shadow: 0 -20px 60px rgba(0, 0, 0, 0.12);
+    will-change: transform;
+}
+
+.phase-two-canvas {
+    position: relative;
+    height: 100%;
+    width: 100%;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: stretch;
+    overflow: hidden;
+}
+
+.phase-two-content {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    padding: clamp(14px, 2.2dvh, 26px) clamp(18px, 2.8vw, 42px) clamp(10px, 1.8dvh, 18px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    overflow: hidden;
+}
+
+/* Directional Up/Down Switcher (hidden on PC >= 960px) */
+.p2-dir-nav {
+    display: none;
+}
+
+/* Open 3-Column Grid with 1 ultra-thin top horizontal line + 2 thin vertical dividers */
+.phase-two-grid {
+    position: relative;
+    width: 100%;
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(250px, 0.95fr) minmax(270px, 1fr) minmax(280px, 1.1fr);
+    gap: 0;
+    align-items: stretch;
+}
+
+/* Line 3 (Top): Left-to-right hairline, thinner than the vertical column dividers */
+.phase-two-grid::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background-color: rgba(0, 0, 0, 0.18);
+    transform: scaleY(0.5);
+    transform-origin: top center;
+    pointer-events: none;
+}
+
+/* Borderless Columns separated by Lines 1 & 2 (no 4-sided box borders, zero radius) */
+.phase-two-left,
+.phase-two-mid,
+.phase-two-right {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    background-color: transparent;
+    border: none;
+    border-radius: 0;
+    min-height: 0;
+}
+
+/* Line 1: Thin vertical line between Inputs and Output */
+.phase-two-left {
+    padding: clamp(18px, 3dvh, 32px) clamp(22px, 3vw, 44px) clamp(16px, 2.5dvh, 26px) 0;
+    border-right: 1px solid rgba(0, 0, 0, 0.28);
+}
+
+/* Line 2: Thin vertical line between Output and Forecast/Planner */
+.phase-two-mid {
+    padding: clamp(18px, 3dvh, 32px) clamp(22px, 3vw, 44px) clamp(16px, 2.5dvh, 26px);
+    border-right: 1px solid rgba(0, 0, 0, 0.28);
+    justify-content: center;
+}
+
+.phase-two-right {
+    padding: clamp(18px, 3dvh, 32px) 0 clamp(16px, 2.5dvh, 26px) clamp(22px, 3vw, 44px);
+    justify-content: space-between;
+    gap: clamp(16px, 2.4dvh, 26px);
+    transition: opacity 0.25s ease;
+}
+
+/* Column 1: Input Panel (covers left & lower space comfortably) */
+.p2-input-card {
+    background-color: transparent;
+    border: none;
+    border-radius: 0;
+    padding: 0;
+    box-shadow: none;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    justify-content: space-between;
+    gap: clamp(10px, 1.6dvh, 18px);
+}
+
+.p2-card-title,
+.p2-tool-title {
+    font-family: var(--font-body);
+    font-size: clamp(1rem, 1.25vw, 1.15rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--ink-black);
+}
+
+.p2-form {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    justify-content: space-between;
+    gap: clamp(10px, 1.6dvh, 16px);
+}
+
+.p2-field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.p2-field label,
+.p2-col-label,
+.p2-ledger-label {
+    font-family: var(--font-body);
+    font-size: 0.68rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: rgba(0, 0, 0, 0.72);
+}
+
+/* Sharp Stepper Inputs directly on the blush slate */
+.p2-stepper {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: clamp(36px, 5dvh, 42px);
+    background-color: transparent;
+    border: none;
+    border-radius: 0;
+    padding: 0;
+    box-shadow: inset 0 -1.5px 0 rgba(0, 0, 0, 0.28);
+    transition: box-shadow var(--transition-fast), background-color var(--transition-fast);
+}
+
+.p2-stepper:focus-within,
+.p2-threshold-input:focus {
+    background-color: rgba(0, 0, 0, 0.04);
+    box-shadow: inset 0 -2px 0 var(--ink-black);
+}
+
+.p2-stepper input {
+    flex: 1;
+    width: 100%;
+    height: 100%;
+    border: none;
+    background: transparent;
+    text-align: center;
+    font-family: var(--font-body);
+    font-size: 1.2rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-black);
+    outline: none;
+    appearance: textfield;
+    -moz-appearance: textfield;
+}
+
+.p2-stepper input::placeholder,
+.p2-threshold-input::placeholder {
+    color: rgba(0, 0, 0, 0.34);
+    font-weight: 700;
+    font-size: 0.95rem;
+}
+
+.p2-stepper input::-webkit-outer-spin-button,
+.p2-stepper input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.p2-step-btn {
+    width: clamp(30px, 4.2dvh, 36px);
+    height: clamp(30px, 4.2dvh, 36px);
+    border: none;
+    border-radius: 0;
+    background-color: rgba(0, 0, 0, 0.07);
+    color: var(--ink-black);
+    font-family: var(--font-body);
+    font-size: 1.1rem;
+    font-weight: 800;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+@media (hover: hover) {
+    .p2-step-btn:hover {
+        background-color: var(--ink-black);
+        color: var(--bg-blush);
+    }
+}
+
+.p2-step-btn:active {
+    background-color: var(--ink-black);
+    color: var(--bg-blush);
+}
+
+.p2-step-btn:focus-visible,
+.p2-chip:focus-visible,
+.p2-submit-btn:focus-visible,
+.p2-dir-btn:focus-visible,
+.p2-slider:focus-visible {
+    outline: 2px solid var(--ink-black);
+    outline-offset: 2px;
+}
+
+/* Target Attendance Input */
+.p2-threshold-input {
+    height: clamp(36px, 5dvh, 42px);
+    padding: 0 4px;
+    background-color: transparent;
+    border: none;
+    border-radius: 0;
+    font-family: var(--font-body);
+    font-size: 1.15rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-black);
+    outline: none;
+    box-shadow: inset 0 -1.5px 0 rgba(0, 0, 0, 0.28);
+    transition: box-shadow var(--transition-fast), background-color var(--transition-fast);
+}
+
+.p2-chips {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-top: 4px;
+}
+
+.p2-chip {
+    height: clamp(26px, 3.6dvh, 30px);
+    border: none;
+    border-radius: 0;
+    background-color: rgba(0, 0, 0, 0.07);
+    color: var(--ink-black);
+    font-family: var(--font-body);
+    font-size: 0.74rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+@media (hover: hover) {
+    .p2-chip:hover {
+        background-color: rgba(0, 0, 0, 0.15);
+    }
+}
+
+.p2-chip.active {
+    background-color: var(--ink-black);
+    color: var(--bg-blush);
+}
+
+.p2-submit-btn {
+    margin-top: auto;
+    height: clamp(40px, 5.4dvh, 46px);
+    background-color: var(--ink-black);
+    color: var(--bg-blush);
+    border: none;
+    border-radius: 0;
+    font-family: var(--font-body);
+    font-size: 0.84rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: transform var(--transition-fast), background-color var(--transition-fast);
+}
+
+@media (hover: hover) {
+    .p2-submit-btn:hover {
+        background-color: #161616;
+        transform: translateY(-1px);
+    }
+}
+
+.p2-submit-btn:active {
+    transform: translateY(1px);
+}
+
+.p2-error {
+    background-color: rgba(0, 0, 0, 0.09);
+    border: none;
+    border-radius: 0;
+    padding: 7px 10px;
+    font-family: var(--font-body);
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #6e0000;
+    text-align: center;
+}
+
+.p2-error.hidden,
+.p2-output-empty.hidden,
+.p2-output-active.hidden {
+    display: none;
+}
+
+/* Column 2: Output Section */
+.p2-output-empty {
+    padding: 12px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.p2-empty-mark {
+    font-family: var(--font-display);
+    font-size: clamp(2.4rem, 4vw, 3.6rem);
+    line-height: 0.95;
+    color: rgba(0, 0, 0, 0.22);
+}
+
+.p2-output-empty p {
+    font-family: var(--font-body);
+    font-size: 0.92rem;
+    font-weight: 600;
+    line-height: 1.45;
+    color: rgba(0, 0, 0, 0.65);
+    max-width: 280px;
+}
+
+.p2-output-active {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 100%;
+    gap: clamp(12px, 1.8dvh, 18px);
+}
+
+.p2-output-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.p2-status-pill {
+    padding: 4px 12px;
+    border-radius: 0;
+    font-family: var(--font-body);
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    background-color: rgba(0, 0, 0, 0.08);
+    color: var(--ink-black);
+}
+
+.p2-status-pill.is-safe {
+    background-color: #0e4a26;
+    color: #f6e7e4;
+}
+
+.p2-status-pill.is-danger {
+    background-color: #7a0909;
+    color: #f6e7e4;
+}
+
+.p2-hero-pct {
+    font-family: var(--font-body);
+    font-size: clamp(2.6rem, 4.2vw, 4rem);
+    font-weight: 800;
+    line-height: 0.92;
+    letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-black);
+}
+
+/* Minimal Ink Progress Bar */
+.p2-bar-track {
+    position: relative;
+    width: 100%;
+    height: 6px;
+    border-radius: 0;
+    background-color: rgba(0, 0, 0, 0.14);
+}
+
+.p2-bar-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 0;
+    background-color: var(--ink-black);
+    transition: width 0.55s var(--transition-ease), background-color 0.3s ease;
+}
+
+.p2-bar-fill.is-danger {
+    background-color: #7a0909;
+}
+
+.p2-bar-target {
+    position: absolute;
+    top: -4px;
+    left: 75%;
+    width: 2px;
+    height: 14px;
+    background-color: rgba(0, 0, 0, 0.6);
+    transform: translateX(-50%);
+}
+
+/* Ledger Stats Row */
+.p2-ledger-row {
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 0.75fr) minmax(0, 1.4fr);
+    gap: 10px;
+    padding: 10px 0;
+    box-shadow: inset 0 1px 0 rgba(0, 0, 0, 0.16), inset 0 -1px 0 rgba(0, 0, 0, 0.16);
+}
+
+.p2-ledger-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.p2-ledger-val {
+    font-family: var(--font-body);
+    font-size: clamp(1rem, 1.35vw, 1.2rem);
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-black);
+}
+
+.p2-verdict {
+    font-family: var(--font-body);
+    font-size: 0.88rem;
+    font-weight: 700;
+    line-height: 1.4;
+    color: rgba(0, 0, 0, 0.85);
+}
+
+/* Column 3: Forecast Slider & Planned Absence */
+.phase-two-right.is-disabled {
+    opacity: 0.48;
+    pointer-events: none;
+}
+
+.p2-tool-block {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.p2-tool-hint {
+    font-family: var(--font-body);
+    font-size: 0.74rem;
+    font-weight: 600;
+    line-height: 1.35;
+    color: rgba(0, 0, 0, 0.7);
+}
+
+.p2-tool-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.p2-slider-badge {
+    padding: 3px 9px;
+    border-radius: 0;
+    background-color: rgba(0, 0, 0, 0.08);
+    font-family: var(--font-body);
+    font-size: 0.72rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-black);
+}
+
+.p2-slider-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 0;
+}
+
+.p2-slider-bound {
+    font-family: var(--font-body);
+    font-size: 0.72rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    color: rgba(0, 0, 0, 0.65);
+    min-width: 24px;
+    text-align: center;
+}
+
+.p2-slider {
+    flex: 1;
+    appearance: none;
+    -webkit-appearance: none;
+    height: 4px;
+    border-radius: 0;
+    background: rgba(0, 0, 0, 0.22);
+    outline: none;
+    cursor: pointer;
+}
+
+.p2-slider::-webkit-slider-thumb {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 15px;
+    height: 15px;
+    border-radius: 0;
+    background: var(--ink-black);
+    border: none;
+    cursor: pointer;
+    transition: transform 0.12s ease;
+}
+
+.p2-slider::-webkit-slider-thumb:hover {
+    transform: scale(1.15);
+}
+
+.p2-slider::-moz-range-thumb {
+    width: 15px;
+    height: 15px;
+    border-radius: 0;
+    background: var(--ink-black);
+    border: none;
+    cursor: pointer;
+}
+
+.p2-tool-readout {
+    padding: 9px 11px;
+    border-radius: 0;
+    background-color: rgba(0, 0, 0, 0.055);
+    font-family: var(--font-body);
+    font-size: 0.82rem;
+    font-weight: 600;
+    line-height: 1.38;
+    color: rgba(0, 0, 0, 0.8);
+    font-variant-numeric: tabular-nums;
+}
+
+.p2-tool-readout.is-safe {
+    background-color: rgba(14, 74, 38, 0.14);
+    color: #09351b;
+}
+
+.p2-tool-readout.is-danger {
+    background-color: rgba(122, 9, 9, 0.14);
+    color: #640505;
+}
+
+/* Full-Width Bottom Black Band with Background-Matched BUNK METER Logo */
+.phase-two-logo {
+    flex: 0 0 auto;
+    width: 100%;
+    margin-top: clamp(6px, 1.2dvh, 12px);
+    padding: clamp(12px, 2.2dvh, 22px) var(--gutter-x);
+    background-color: var(--ink-black);
+    border: none;
+    border-radius: 0;
+    font-family: var(--font-display);
+    font-weight: 400;
+    color: var(--bg-blush);
+    text-transform: uppercase;
+    line-height: 0.9;
+    letter-spacing: 0.02em;
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 0.28em;
+    white-space: nowrap;
+    font-size: clamp(1.25rem, 5.5vw, 4.5rem);
+    overflow: hidden;
+    cursor: pointer;
+    user-select: none;
+    transition: background-color var(--transition-fast);
+}
+
+@media (hover: hover) {
+    .phase-two-logo:hover {
+        background-color: #141414;
+    }
+}
+
+.phase-two-logo:focus-visible {
+    outline: 3px solid var(--bg-blush);
+    outline-offset: -4px;
+}
+
+/* Mobile & Narrow Tablet (< 960px):
+   - No top tab bar
+   - View 1: Compact Inputs + Calculate button tucked right underneath + hairline divider + Output below
+   - View 2: Attendance Forecast + Planned Absences grouped cleanly
+   - Sleek Up/Down directional capsule on the right to switch between View 1 & View 2 */
+@media (max-width: 959px) {
+    .phase-two-content {
+        padding: clamp(14px, 2.5dvh, 24px) clamp(16px, 5vw, 28px) 8px;
+        justify-content: flex-start;
+    }
+
+    .phase-two-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+        flex: 1;
+        justify-content: flex-start;
+    }
+
+    .phase-two-grid::before {
+        display: none;
+    }
+
+    .phase-two-left {
+        border-right: none;
+        padding: 0 0 clamp(10px, 1.6dvh, 14px);
+        flex: 0 0 auto;
+    }
+
+    .p2-input-card,
+    .p2-form {
+        flex: 0 0 auto;
+        justify-content: flex-start;
+        gap: clamp(6px, 1dvh, 9px);
+    }
+
+    .p2-card-title {
+        font-size: 0.94rem;
+    }
+
+    .p2-field {
+        gap: 2px;
+    }
+
+    .p2-field label,
+    .p2-col-label,
+    .p2-ledger-label {
+        font-size: 0.6rem;
+    }
+
+    .p2-stepper,
+    .p2-threshold-input {
+        height: clamp(30px, 4.2dvh, 34px);
+    }
+
+    .p2-stepper input,
+    .p2-threshold-input {
+        font-size: 1rem;
+    }
+
+    .p2-step-btn {
+        width: 28px;
+        height: 28px;
+        font-size: 0.98rem;
+    }
+
+    .p2-chip {
+        height: 24px;
+        font-size: 0.7rem;
+    }
+
+    .p2-submit-btn {
+        margin-top: 4px;
+        height: clamp(34px, 4.6dvh, 38px);
+        font-size: 0.78rem;
+    }
+
+    /* Hairline divider directly below Calculate Attendance button */
+    .phase-two-mid {
+        border-right: none;
+        border-top: 1px solid rgba(0, 0, 0, 0.24);
+        padding: clamp(10px, 1.6dvh, 14px) 0 4px;
+        flex: 1;
+        justify-content: center;
+    }
+
+    .p2-output-empty {
+        padding: 6px 0;
+        gap: 4px;
+    }
+
+    .p2-empty-mark {
+        font-size: 1.9rem;
+    }
+
+    .p2-output-empty p {
+        font-size: 0.82rem;
+    }
+
+    .p2-output-active {
+        justify-content: flex-start;
+        height: auto;
+        gap: clamp(7px, 1.2dvh, 11px);
+    }
+
+    .p2-hero-pct {
+        font-size: clamp(2rem, 8.5vw, 2.6rem);
+    }
+
+    .p2-ledger-row {
+        padding: 7px 0;
+        gap: 8px;
+    }
+
+    .p2-ledger-val {
+        font-size: 0.94rem;
+    }
+
+    .p2-verdict {
+        font-size: 0.78rem;
+        line-height: 1.3;
+        padding-right: 44px; /* Keep clear of right-side directional capsule */
+    }
+
+    /* Mobile Slide 2: Forecast & Planned Absences grouped cleanly */
+    .phase-two-right {
+        display: none;
+        border-right: none;
+        padding: 12px 0;
+        flex: 1;
+        justify-content: center;
+        gap: 26px;
+    }
+
+    /* Toggle between Slide 1 (Inputs+Output) and Slide 2 (Forecast) */
+    .phase-two-grid.is-mobile-forecast .phase-two-left,
+    .phase-two-grid.is-mobile-forecast .phase-two-mid {
+        display: none;
+    }
+
+    .phase-two-grid.is-mobile-forecast .phase-two-right {
+        display: flex;
+        animation: cardSlideIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .phase-two-grid:not(.is-mobile-forecast) .phase-two-left,
+    .phase-two-grid:not(.is-mobile-forecast) .phase-two-mid {
+        animation: cardSlideIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    /* Sleek Vertical Up / Down Directional Switcher */
+    .p2-dir-nav {
+        position: fixed;
+        right: 12px;
+        bottom: 68px;
+        z-index: 25;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        padding: 3px;
+        background-color: rgba(0, 0, 0, 0.08);
+        border: none;
+        border-radius: 0;
+    }
+
+    .p2-dir-nav.hidden {
+        display: none;
+    }
+
+    .p2-dir-btn {
+        width: 34px;
+        height: 32px;
+        border: none;
+        border-radius: 0;
+        background-color: var(--ink-black);
+        color: var(--bg-blush);
+        font-size: 0.8rem;
+        line-height: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: opacity 0.2s ease, transform 0.15s ease;
+    }
+
+    .p2-dir-btn:active:not(.is-at-edge) {
+        transform: scale(0.92);
+    }
+
+    .p2-dir-btn.is-at-edge {
+        background-color: rgba(0, 0, 0, 0.14);
+        color: rgba(0, 0, 0, 0.38);
+        cursor: default;
+    }
+
+    .phase-two-logo {
+        margin-top: 4px;
+        padding: 12px 16px;
+    }
+}
+
+@keyframes cardSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .phase-two-logo,
+    .p2-step-btn,
+    .p2-chip,
+    .p2-submit-btn,
+    .p2-bar-fill,
+    .p2-dir-btn {
+        transition: none;
+    }
+
+    .phase-two-grid.is-mobile-forecast .phase-two-right,
+    .phase-two-grid:not(.is-mobile-forecast) .phase-two-left,
+    .phase-two-grid:not(.is-mobile-forecast) .phase-two-mid {
+        animation: none;
+    }
+}
